@@ -1,24 +1,142 @@
 <?php
 
-use App\Http\Controllers\ProfileController;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\RoleController;
 use App\Http\Controllers\Front\FrontController;
-Route::get('/', function () {
-    return view('welcome');
-});
+use App\Http\Controllers\UserController;
+use App\Http\Controllers\FormateurController;
+use App\Http\Controllers\ApprenantController;
+use App\Http\Controllers\FormationController;
+use App\Http\Controllers\SessionFormationController;
+use App\Http\Controllers\InscriptionController;
 
-Route::get('/dashboard', function () {
-    return view('dashboard');
-})->middleware(['auth', 'verified'])->name('dashboard');
+// ── Page d'accueil ────────────────────────────────────────────────────────────
+//Route::get('/', fn () => view('welcome'));
 
-Route::middleware('auth')->group(function () {
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
-});
-
+// ── Auth (Breeze) ─────────────────────────────────────────────────────────────
 require __DIR__.'/auth.php';
 
+// ── Routes authentifiées ──────────────────────────────────────────────────────
+Route::middleware('auth')->group(function () {
+
+    // Dashboard commun (redirige selon le rôle)
+    Route::get('/dashboard', function () {
+        $user = auth()->user();
+        if ($user->isAdministrateur()) return redirect()->route('admin.dashboard');
+        if ($user->isFormateur())      return redirect()->route('formateur.dashboard');
+        return redirect()->route('apprenant.dashboard');
+    })->name('dashboard');
+
+    // ════════════════════════════════════════════════════════════════════
+    //  ADMINISTRATEUR
+    // ════════════════════════════════════════════════════════════════════
+    Route::middleware('role:administrateur')->prefix('admin')->name('admin.')->group(function () {
+
+        Route::get('/dashboard', fn () => view('admin.dashboard'))->name('dashboard');
+
+        // Gestion des rôles
+        Route::resource('roles', RoleController::class);
+
+        // Gestion des utilisateurs + changement de rôle
+        Route::resource('users', UserController::class);
+        Route::patch('users/{user}/changer-role', [UserController::class, 'changerRole'])
+             ->name('users.changer-role');
+
+        // Gestion des formateurs
+        Route::resource('formateurs', FormateurController::class)->except(['create', 'store']);
+        Route::get('formateurs/{formateur}/apprenants', [FormateurController::class, 'apprenants'])
+             ->name('formateurs.apprenants');
+
+        // Gestion des apprenants
+        Route::resource('apprenants', ApprenantController::class)->except(['create', 'store']);
+
+        // Gestion des formations
+        //Cette méthode crée automatiquement toutes les routes RESTful pour le contrôleur FormationController: pour le CRUD standard, très pratique.
+        //Les routes générées sont :
+       // | Méthode HTTP | URL                          | Action du controller | Nom de la route    |
+       // | ------------ | ---------------------------- | -------------------- | ------------------ |
+       // | GET          | /formations                  | index                | formations.index   |
+       // | GET          | /formations/create           | create               | formations.create  |
+       // | POST         | /formations                  | store                | formations.store   |
+       // | GET          | /formations/{formation}      | show                 | formations.show    |
+       // | GET          | /formations/{formation}/edit | edit                 | formations.edit    |
+       // | PUT/PATCH    | /formations/{formation}      | update               | formations.update  |
+       // | DELETE       | /formations/{formation}      | destroy              | formations.destroy |
+
+        Route::resource('formations', FormationController::class);
+        Route::get('formations/{formation}/sessions', [FormationController::class, 'sessionsActives'])
+             ->name('formations.sessions');
+
+        // Gestion des sessions
+        Route::resource('sessions', SessionFormationController::class);
+        Route::patch('sessions/{session}/ouvrir',  [SessionFormationController::class, 'ouvrir'])->name('sessions.ouvrir');
+        Route::patch('sessions/{session}/fermer',  [SessionFormationController::class, 'fermer'])->name('sessions.fermer');
+        Route::post('sessions/{session}/notifier', [SessionFormationController::class, 'notifierParticipants'])->name('sessions.notifier');
+
+        // Gestion des inscriptions
+        Route::resource('inscriptions', InscriptionController::class);
+        Route::patch('inscriptions/{inscription}/valider',      [InscriptionController::class, 'valider'])->name('inscriptions.valider');
+        Route::patch('inscriptions/{inscription}/annuler',      [InscriptionController::class, 'annuler'])->name('inscriptions.annuler');
+        Route::patch('inscriptions/{inscription}/refuser',      [InscriptionController::class, 'refuser'])->name('inscriptions.refuser');
+        Route::patch('inscriptions/{inscription}/marquer-payee',[InscriptionController::class, 'marquerPayee'])->name('inscriptions.marquer-payee');
+    });
+
+    // ════════════════════════════════════════════════════════════════════
+    //  FORMATEUR
+    // ════════════════════════════════════════════════════════════════════
+    Route::middleware('role:formateur')->prefix('formateur')->name('formateur.')->group(function () {
+
+        Route::get('/dashboard', fn () => view('formateurs.dashboard'))->name('dashboard');
+
+        // Profil
+        Route::get('profil',         [FormateurController::class, 'monProfil'])->name('profil');
+        Route::put('profil',         [FormateurController::class, 'updateProfil'])->name('profil.update');
+
+        // Sessions assignées
+        Route::get('mes-sessions',   [FormateurController::class, 'mesSessions'])->name('mes-sessions');
+
+        // Consulter les apprenants de ses sessions
+        Route::get('mes-apprenants', [FormateurController::class, 'apprenants']
+            // Passe le formateur connecté automatiquement
+            + ['uses' => function () {
+                $formateur = auth()->user()->formateur;
+                $apprenants = $formateur->apprenants()->with('user')->paginate(10);
+                return view('formateur.apprenants', compact('apprenants'));
+            }]
+        )->name('mes-apprenants');
+
+        // Valider / refuser une inscription (pour ses sessions)
+        Route::patch('inscriptions/{inscription}/valider', [InscriptionController::class, 'valider'])
+             ->name('inscriptions.valider');
+        Route::patch('inscriptions/{inscription}/refuser', [InscriptionController::class, 'refuser'])
+             ->name('inscriptions.refuser');
+    });
+
+    // ════════════════════════════════════════════════════════════════════
+    //  APPRENANT
+    // ════════════════════════════════════════════════════════════════════
+    Route::middleware('role:apprenant')->prefix('apprenant')->name('apprenant.')->group(function () {
+
+        Route::get('/dashboard', [ApprenantController::class, 'dashboard'])->name('dashboard');
+
+        // Profil
+        Route::get('profil',          [ApprenantController::class, 'monProfil'])->name('profil');
+        Route::put('profil',          [ApprenantController::class, 'updateProfil'])->name('profil.update');
+
+        // Catalogue et inscriptions
+        Route::get('catalogue',       [ApprenantController::class, 'catalogue'])->name('catalogue');
+        Route::get('mes-inscriptions',[ApprenantController::class, 'mesInscriptions'])->name('mes-inscriptions');
+
+        // S'inscrire / annuler une inscription
+        Route::post('inscrire',       [InscriptionController::class, 'sInscrire'])->name('inscrire');
+        Route::patch('inscriptions/{inscription}/annuler',
+                     [InscriptionController::class, 'annulerMaInscription'])->name('inscriptions.annuler');
+    });
+});
+
+// ════════════════════════════════════════════════════════════════════
+    // FRONT
+    // ════════════════════════════════════════════════════════════════════
 Route::get('/',[FrontController::class,'index'])
         ->name('index');
 

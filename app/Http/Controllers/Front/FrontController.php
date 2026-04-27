@@ -1,7 +1,7 @@
 <?php
 
 namespace App\Http\Controllers\Front;
-
+use App\Models\Formation;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 
@@ -15,10 +15,7 @@ class FrontController extends Controller
     {
         return view ('Front.pages.about');
     }
-     public function course()
-    {
-        return view('Front.pages.courses');
-    }
+     
      public function contact()
     {
         return view ('Front.pages.contact');
@@ -31,4 +28,19 @@ class FrontController extends Controller
     {
         return view ('Front.pages.testimonial');
     }  
+
+    public function course()
+{
+    $formations = \App\Models\Formation::with('sessionsActives')->paginate(12);
+
+    // Sessions où l'apprenant connecté est inscrit
+    $sessionsInscrites = collect();
+    if (auth()->check() && auth()->user()->apprenant) {
+        $sessionsInscrites = auth()->user()->apprenant
+            ->inscriptions()
+            ->pluck('session_id');
+    }
+
+    return view('Front.pages.courses', compact('formations', 'sessionsInscrites'));
+}
 }

@@ -104,4 +104,24 @@ class FormateurController extends Controller
 
         return back()->with('success', 'Profil mis à jour.');
     }
+
+    // ── Mes apprenants (formateur connecté) ──────────────────────────────────
+public function mesApprenants()
+{
+    $formateur = auth()->user()->formateur;
+
+    // Charger les sessions du formateur d'abord
+    $formateur->load('sessions');
+
+    $sessionIds = $formateur->sessions->pluck('id');
+
+    $apprenants = Apprenant::whereHas('inscriptions', function ($query) use ($sessionIds) {
+        $query->whereIn('session_id', $sessionIds);
+    })->with(['user', 'inscriptions' => function($query) use ($sessionIds) {
+        $query->whereIn('session_id', $sessionIds)
+              ->with('session.formation');
+    }])->paginate(15);
+
+    return view('formateurs.mes-apprenants', compact('apprenants'));
+}
 }

@@ -1,18 +1,20 @@
 /********** Template CSS **********/
 :root {
-    --primary: #06BBCC;
-    --light: #F0FBFC;
-    --dark: #181d38;
+    --primary: #1a5276;
+    --secondary: #2e86c1;
+    --dark: #0a2d45;
+    --accent: #0e6655;
+    --light: #d6eaf8;
 }
-
+ 
 .fw-medium {
     font-weight: 600 !important;
 }
-
+ 
 .fw-semi-bold {
     font-weight: 700 !important;
 }
-
+ 
 .back-to-top {
     position: fixed;
     display: none;
@@ -20,50 +22,52 @@
     bottom: 45px;
     z-index: 99;
 }
-
-
+ 
 /*** Spinner ***/
 #spinner {
     opacity: 0;
     visibility: hidden;
-    transition: opacity .5s ease-out, visibility 0s linear .5s;
+    transition:
+        opacity 0.5s ease-out,
+        visibility 0s linear 0.5s;
     z-index: 99999;
 }
-
+ 
 #spinner.show {
-    transition: opacity .5s ease-out, visibility 0s linear 0s;
+    transition:
+        opacity 0.5s ease-out,
+        visibility 0s linear 0s;
     visibility: visible;
     opacity: 1;
 }
-
-
+ 
 /*** Button ***/
 .btn {
-    font-family: 'Nunito', sans-serif;
+    font-family: "Nunito", sans-serif;
     font-weight: 600;
-    transition: .5s;
+    transition: 0.5s;
 }
-
+ 
 .btn.btn-primary,
 .btn.btn-secondary {
-    color: #FFFFFF;
+    color: #ffffff;
 }
-
+ 
 .btn-square {
     width: 38px;
     height: 38px;
 }
-
+ 
 .btn-sm-square {
     width: 32px;
     height: 32px;
 }
-
+ 
 .btn-lg-square {
     width: 48px;
     height: 48px;
 }
-
+ 
 .btn-square,
 .btn-sm-square,
 .btn-lg-square {
@@ -74,8 +78,13 @@
     font-weight: normal;
     border-radius: 0px;
 }
-
-
+ 
+.btn-login {
+    height: auto !important;
+    padding: 4px 12px !important;
+    line-height: 1.2;
+}
+ 
 /*** Navbar ***/
 .navbar .dropdown-toggle::after {
     border: none;
@@ -85,79 +94,78 @@
     vertical-align: middle;
     margin-left: 8px;
 }
-
+ 
 .navbar-light .navbar-nav .nav-link {
     margin-right: 30px;
     padding: 25px 0;
-    color: #FFFFFF;
+    color: #ffffff;
     font-size: 15px;
     text-transform: uppercase;
     outline: none;
 }
-
+ 
 .navbar-light .navbar-nav .nav-link:hover,
 .navbar-light .navbar-nav .nav-link.active {
-    color: var(--primary);
+    color: var(--secondary);
 }
-
+ 
 @media (max-width: 991.98px) {
-    .navbar-light .navbar-nav .nav-link  {
+    .navbar-light .navbar-nav .nav-link {
         margin-right: 0;
         padding: 10px 0;
     }
-
+ 
     .navbar-light .navbar-nav {
-        border-top: 1px solid #EEEEEE;
+        border-top: 1px solid #eeeeee;
     }
 }
-
+ 
 .navbar-light .navbar-brand,
 .navbar-light a.btn {
     height: 75px;
 }
-
+ 
 .navbar-light .navbar-nav .nav-link {
     color: var(--dark);
     font-weight: 500;
 }
-
+ 
 .navbar-light.sticky-top {
     top: -100px;
-    transition: .5s;
+    transition: 0.5s;
 }
-
+ 
 @media (min-width: 992px) {
     .navbar .nav-item .dropdown-menu {
         display: block;
         margin-top: 0;
         opacity: 0;
         visibility: hidden;
-        transition: .5s;
+        transition: 0.5s;
     }
-
+ 
     .navbar .dropdown-menu.fade-down {
         top: 100%;
         transform: rotateX(-75deg);
         transform-origin: 0% 0%;
     }
-
+ 
     .navbar .nav-item:hover .dropdown-menu {
         top: 100%;
         transform: rotateX(0deg);
         visibility: visible;
-        transition: .5s;
+        transition: 0.5s;
         opacity: 1;
     }
 }
-
-
+ 
 /*** Header carousel ***/
 @media (max-width: 768px) {
     .header-carousel .owl-carousel-item {
         position: relative;
         min-height: 500px;
     }
-    
+ 
     .header-carousel .owl-carousel-item img {
         position: absolute;
         width: 100%;
@@ -165,7 +173,7 @@
         object-fit: cover;
     }
 }
-
+ 
 .header-carousel .owl-nav {
     position: absolute;
     top: 50%;
@@ -174,7 +182,7 @@
     display: flex;
     flex-direction: column;
 }
-
+ 
 .header-carousel .owl-nav .owl-prev,
 .header-carousel .owl-nav .owl-next {
     margin: 7px 0;
@@ -183,42 +191,43 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: #FFFFFF;
+    color: #ffffff;
     background: transparent;
-    border: 1px solid #FFFFFF;
+    border: 1px solid #ffffff;
     font-size: 22px;
-    transition: .5s;
+    transition: 0.5s;
 }
-
+ 
 .header-carousel .owl-nav .owl-prev:hover,
 .header-carousel .owl-nav .owl-next:hover {
     background: var(--primary);
     border-color: var(--primary);
 }
-
+ 
 .page-header {
-    background: linear-gradient(rgba(24, 29, 56, .7), rgba(24, 29, 56, .7)), url(../img/carousel-1.jpg);
+    background:
+        linear-gradient(rgba(10, 45, 69, 0.7), rgba(10, 45, 69, 0.7)),
+        url(../img/carousel-1.jpg);
     background-position: center center;
     background-repeat: no-repeat;
     background-size: cover;
 }
-
+ 
 .page-header-inner {
-    background: rgba(15, 23, 43, .7);
+    background: var(--accent);
 }
-
+ 
 .breadcrumb-item + .breadcrumb-item::before {
-    color: var(--light);
+    color: var(--secondary);
 }
-
-
+ 
 /*** Section Title ***/
 .section-title {
     position: relative;
     display: inline-block;
     text-transform: uppercase;
 }
-
+ 
 .section-title::before {
     position: absolute;
     content: "";
@@ -229,7 +238,7 @@
     background: var(--primary);
     z-index: -1;
 }
-
+ 
 .section-title::after {
     position: absolute;
     content: "";
@@ -237,63 +246,59 @@
     height: 2px;
     bottom: 5px;
     left: -60px;
-    background: var(--primary);
+    background: var(--accent);
     z-index: -1;
 }
-
+ 
 .section-title.text-start::before {
     width: calc(100% + 40px);
     left: 0;
 }
-
+ 
 .section-title.text-start::after {
     width: calc(100% + 60px);
     left: 0;
 }
-
-
+ 
 /*** Service ***/
 .service-item {
-    background: var(--light);
-    transition: .5s;
+    background: var(--secondary);
+    transition: 0.5s;
 }
-
+ 
 .service-item:hover {
     margin-top: -10px;
     background: var(--primary);
 }
-
+ 
 .service-item * {
-    transition: .5s;
+    transition: 0.5s;
 }
-
+ 
 .service-item:hover * {
     color: var(--light) !important;
 }
-
-
+ 
 /*** Categories & Courses ***/
 .category img,
 .course-item img {
-    transition: .5s;
+    transition: 0.5s;
 }
-
+ 
 .category a:hover img,
 .course-item:hover img {
     transform: scale(1.1);
 }
-
-
+ 
 /*** Team ***/
 .team-item img {
-    transition: .5s;
+    transition: 0.5s;
 }
-
+ 
 .team-item:hover img {
     transform: scale(1.1);
 }
-
-
+ 
 /*** Testimonial ***/
 .testimonial-carousel::before {
     position: absolute;
@@ -302,10 +307,14 @@
     left: 0;
     height: 100%;
     width: 0;
-    background: linear-gradient(to right, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 100%);
+    background: linear-gradient(
+        to right,
+        rgba(255, 255, 255, 1) 0%,
+        rgba(255, 255, 255, 0) 100%
+    );
     z-index: 1;
 }
-
+ 
 .testimonial-carousel::after {
     position: absolute;
     content: "";
@@ -313,60 +322,63 @@
     right: 0;
     height: 100%;
     width: 0;
-    background: linear-gradient(to left, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 100%);
+    background: linear-gradient(
+        to left,
+        rgba(255, 255, 255, 1) 0%,
+        rgba(255, 255, 255, 0) 100%
+    );
     z-index: 1;
 }
-
+ 
 @media (min-width: 768px) {
     .testimonial-carousel::before,
     .testimonial-carousel::after {
         width: 200px;
     }
 }
-
+ 
 @media (min-width: 992px) {
     .testimonial-carousel::before,
     .testimonial-carousel::after {
         width: 300px;
     }
 }
-
+ 
 .testimonial-carousel .owl-item .testimonial-text,
 .testimonial-carousel .owl-item.center .testimonial-text * {
-    transition: .5s;
+    transition: 0.5s;
 }
-
+ 
 .testimonial-carousel .owl-item.center .testimonial-text {
     background: var(--primary) !important;
 }
-
+ 
 .testimonial-carousel .owl-item.center .testimonial-text * {
-    color: #FFFFFF !important;
+    color: var(--light) !important;
 }
-
+ 
 .testimonial-carousel .owl-dots {
     margin-top: 24px;
     display: flex;
     align-items: flex-end;
     justify-content: center;
 }
-
+ 
 .testimonial-carousel .owl-dot {
     position: relative;
     display: inline-block;
     margin: 0 5px;
     width: 15px;
     height: 15px;
-    border: 1px solid #CCCCCC;
-    transition: .5s;
+    border: 1px solid var(--secondary);
+    transition: 0.5s;
 }
-
+ 
 .testimonial-carousel .owl-dot.active {
     background: var(--primary);
     border-color: var(--primary);
 }
-
-
+ 
 /*** Footer ***/
 .footer .btn.btn-social {
     margin-right: 5px;
@@ -375,29 +387,29 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    color: var(--light);
+    color: var(--secondary);
     font-weight: normal;
-    border: 1px solid #FFFFFF;
+    border: 1px solid #ffffff;
     border-radius: 35px;
-    transition: .3s;
+    transition: 0.3s;
 }
-
+ 
 .footer .btn.btn-social:hover {
-    color: var(--primary);
+    color: var(--light);
 }
-
+ 
 .footer .btn.btn-link {
     display: block;
     margin-bottom: 5px;
     padding: 0;
     text-align: left;
-    color: #FFFFFF;
+    color: #ffffff;
     font-size: 15px;
     font-weight: normal;
     text-transform: capitalize;
-    transition: .3s;
+    transition: 0.3s;
 }
-
+ 
 .footer .btn.btn-link::before {
     position: relative;
     content: "\f105";
@@ -405,30 +417,277 @@
     font-weight: 900;
     margin-right: 10px;
 }
-
+ 
 .footer .btn.btn-link:hover {
     letter-spacing: 1px;
     box-shadow: none;
 }
-
+ 
 .footer .copyright {
     padding: 25px 0;
     font-size: 15px;
-    border-top: 1px solid rgba(256, 256, 256, .1);
+    border-top: 1px solid rgba(256, 256, 256, 0.1);
 }
-
+ 
 .footer .copyright a {
-    color: var(--light);
+    color: var(--secondary);
 }
-
+ 
 .footer .footer-menu a {
     margin-right: 15px;
     padding-right: 15px;
-    border-right: 1px solid rgba(255, 255, 255, .1);
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
 }
-
+ 
 .footer .footer-menu a:last-child {
     margin-right: 0;
     padding-right: 0;
     border-right: none;
 }
+ 
+/*** Surcharge complète des couleurs Bootstrap ***/
+ 
+/* Variables Bootstrap */
+:root {
+    --bs-primary: #1a5276;
+    --bs-secondary: #2e86c1;
+    --bs-dark: #0a2d45;
+    --bs-light: #d6eaf8;
+    --bs-primary-rgb: 26, 82, 118;
+    --bs-secondary-rgb: 46, 134, 193;
+    --bs-dark-rgb: 10, 45, 69;
+    --bs-light-rgb: 214, 234, 248;
+}
+ 
+/* Liens */
+a {
+    color: #1a5276;
+}
+a:hover {
+    color: #0e6655;
+}
+ 
+/* Titres */
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+.h1,
+.h2,
+.h3,
+.h4,
+.h5,
+.h6 {
+    color: #0a2d45;
+}
+ 
+/* Boutons primaires */
+.btn-primary {
+    color: #ffffff;
+    background-color: #1a5276;
+    border-color: #1a5276;
+}
+.btn-primary:hover,
+.btn-primary:active,
+.btn-primary.active {
+    color: #ffffff;
+    background-color: #0e6655;
+    border-color: #0e6655;
+}
+.btn-primary:disabled,
+.btn-primary.disabled {
+    background-color: #1a5276;
+    border-color: #1a5276;
+}
+.btn-check:focus + .btn-primary,
+.btn-primary:focus {
+    box-shadow: 0 0 0 0.25rem rgba(26, 82, 118, 0.5);
+}
+ 
+/* Boutons outline primaires */
+.btn-outline-primary {
+    color: #1a5276;
+    border-color: #1a5276;
+}
+.btn-outline-primary:hover,
+.btn-outline-primary:active,
+.btn-outline-primary.active {
+    color: #ffffff;
+    background-color: #1a5276;
+    border-color: #1a5276;
+}
+ 
+/* Boutons secondaires */
+.btn-secondary {
+    color: #ffffff;
+    background-color: #2e86c1;
+    border-color: #2e86c1;
+}
+.btn-secondary:hover,
+.btn-secondary:active {
+    color: #ffffff;
+    background-color: #1a5276;
+    border-color: #1a5276;
+}
+ 
+/* Boutons dark */
+.btn-dark {
+    color: #ffffff;
+    background-color: #0a2d45;
+    border-color: #0a2d45;
+}
+.btn-dark:hover,
+.btn-dark:active {
+    color: #ffffff;
+    background-color: #0e6655;
+    border-color: #0e6655;
+}
+ 
+/* Boutons light */
+.btn-light {
+    color: #0a2d45;
+    background-color: #d6eaf8;
+    border-color: #d6eaf8;
+}
+.btn-light:hover,
+.btn-light:active {
+    color: #0a2d45;
+    background-color: #2e86c1;
+    border-color: #2e86c1;
+}
+ 
+/* Focus général */
+.btn-check:focus + .btn,
+.btn:focus {
+    box-shadow: 0 0 0 0.25rem rgba(26, 82, 118, 0.25);
+}
+ 
+/* Navigation links */
+.nav-link {
+    color: #1a5276;
+}
+.nav-link:hover,
+.nav-link:focus {
+    color: #0e6655;
+}
+ 
+/* Nav pills actif */
+.nav-pills .nav-link.active,
+.nav-pills .show > .nav-link {
+    background-color: #1a5276;
+}
+ 
+/* Dropdown actif */
+.dropdown-item.active,
+.dropdown-item:active {
+    background-color: #1a5276;
+}
+ 
+/* Pagination */
+.page-link {
+    color: #1a5276;
+}
+.page-link:hover,
+.page-link:focus {
+    color: #0e6655;
+}
+.page-item.active .page-link {
+    background-color: #1a5276;
+    border-color: #1a5276;
+}
+ 
+/* Formulaires */
+.form-control:focus {
+    border-color: #2e86c1;
+    box-shadow: 0 0 0 0.25rem rgba(26, 82, 118, 0.25);
+}
+.form-select:focus {
+    border-color: #2e86c1;
+    box-shadow: 0 0 0 0.25rem rgba(26, 82, 118, 0.25);
+}
+.form-check-input:checked {
+    background-color: #1a5276;
+    border-color: #1a5276;
+}
+ 
+/* Accordion */
+.accordion-button:not(.collapsed) {
+    color: #0e6655;
+    background-color: #eaf4fb;
+}
+.accordion-button:focus {
+    border-color: #2e86c1;
+    box-shadow: 0 0 0 0.25rem rgba(26, 82, 118, 0.25);
+}
+ 
+/* Progress bar */
+.progress-bar {
+    background-color: #1a5276;
+}
+ 
+/* List group actif */
+.list-group-item.active {
+    background-color: #1a5276;
+    border-color: #1a5276;
+}
+ 
+/* Backgrounds utilitaires */
+.bg-primary {
+    background-color: #1a5276 !important;
+}
+.bg-secondary {
+    background-color: #2e86c1 !important;
+}
+.bg-dark {
+    background-color: #0a2d45 !important;
+}
+.bg-light {
+    background-color: #d6eaf8 !important;
+}
+ 
+/* Textes utilitaires */
+.text-primary {
+    color: #1a5276 !important;
+}
+.text-secondary {
+    color: #2e86c1 !important;
+}
+.text-dark {
+    color: #0a2d45 !important;
+}
+.text-light {
+    color: #d6eaf8 !important;
+}
+.text-green{
+    color: #0e6655 !important;
+}
+ 
+/* Bordures utilitaires */
+.border-primary {
+    border-color: #1a5276 !important;
+}
+.border-secondary {
+    border-color: #2e86c1 !important;
+}
+.border-dark {
+    border-color: #0a2d45 !important;
+}
+ 
+/* Badges */
+.badge.bg-primary {
+    background-color: #1a5276 !important;
+}
+.badge.bg-secondary {
+    background-color: #2e86c1 !important;
+}
+.badge.bg-dark {
+    background-color: #0a2d45 !important;
+}
+ 
+/* btn-close focus */
+.btn-close:focus {
+    box-shadow: 0 0 0 0.25rem rgba(26, 82, 118, 0.25);
+}
+ 

@@ -57,7 +57,7 @@ class InscriptionController extends Controller
             'mode_paiement'   => $request->mode_paiement,
         ]);
 
-        return redirect()->route('inscriptions.index')
+        return redirect()->route('admin.inscriptions.index')
                          ->with('success', 'Inscription créée avec succès.');
     }
 
@@ -80,6 +80,8 @@ class InscriptionController extends Controller
             'statut'        => 'required|in:en_attente,validee,annulee,refusee',
             'mode_paiement' => 'nullable|string|max:50',
             'est_payee'     => 'boolean',
+            
+
         ]);
 
         $inscription->update($request->only('statut', 'mode_paiement', 'est_payee'));
@@ -92,7 +94,7 @@ class InscriptionController extends Controller
     {
         $inscription->delete();
 
-        return redirect()->route('inscriptions.index')
+        return redirect()->route('admin.inscriptions.index')
                          ->with('success', 'Inscription supprimée avec succès.');
     }
 
@@ -124,39 +126,64 @@ class InscriptionController extends Controller
 
     // ── Inscription depuis la vue apprenant ───────────────────────────────────
 
-    public function sInscrire(Request $request)
-    {
-        $request->validate([
-            'session_id'    => 'required|exists:sessions_formation,id',
-            'mode_paiement' => 'nullable|string|max:50',
+    public function inscrire(Request $request)
+{
+    $request->validate([
+        'session_id'     => 'required|exists:sessions_formation,id',
+        'telephone'      => 'nullable|string|max:20',
+        'niveau_etudes'  => 'nullable|string|max:100',
+        'adresse'        => 'nullable|string|max:255',
+        'motivation'     => 'nullable|string|max:1000',
+        'specialite' => 'nullable|string|max:150',
+        'diplome'    => 'nullable|string|max:150',
+
+    ]);
+
+    $user      = auth()->user();
+    $apprenant = $user->apprenant;
+
+    // Créer le profil apprenant s'il n'existe pas
+    if (!$apprenant) {
+        $apprenant = \App\Models\Apprenant::create([
+            'user_id' => $user->id,
+            'statut'  => 'actif',
         ]);
-
-        $apprenant = auth()->user()->apprenant;
-        $session   = SessionFormation::findOrFail($request->session_id);
-
-        if ($session->estComplete()) {
-            return back()->withErrors(['session_id' => 'Cette session est complète.']);
-        }
-
-        $existe = Inscription::where('apprenant_id', $apprenant->id)
-                              ->where('session_id', $session->id)
-                              ->exists();
-
-        if ($existe) {
-            return back()->withErrors(['session_id' => 'Vous êtes déjà inscrit à cette session.']);
-        }
-
-        Inscription::create([
-            'apprenant_id'    => $apprenant->id,
-            'session_id'      => $session->id,
-            'date_inscription'=> now(),
-            'statut'          => 'en_attente',
-            'mode_paiement'   => $request->mode_paiement,
-        ]);
-
-        return redirect()->route('apprenant.mes-inscriptions')
-                         ->with('success', 'Inscription soumise, en attente de validation.');
     }
+
+    // Mettre à jour les infos du profil
+    $apprenant->update([
+        'telephone'     => $request->telephone     ?? $apprenant->telephone,
+        'niveau_etudes' => $request->niveau_etudes ?? $apprenant->niveau_etudes,
+        'adresse'       => $request->adresse       ?? $apprenant->adresse,
+        'specialite'    => $request->specialite    ?? $apprenant->specialite,  
+        'diplome'       => $request->diplome       ?? $apprenant->diplome,   
+    ]);
+
+    $session = \App\Models\SessionFormation::findOrFail($request->session_id);
+
+    if ($session->estComplete()) {
+        return back()->withErrors(['session_id' => 'Cette session est complète.']);
+    }
+
+    $existe = \App\Models\Inscription::where('apprenant_id', $apprenant->id)
+                                      ->where('session_id', $session->id)
+                                      ->exists();
+
+    if ($existe) {
+        return redirect()->route('course')
+                         ->with('info', 'Vous êtes déjà inscrit à cette session.');
+    }
+
+    \App\Models\Inscription::create([
+        'apprenant_id' => $apprenant->id,
+        'session_id'   => $session->id,
+        'statut'       => 'en_attente',
+        'date_inscription' => now(),
+    ]);
+
+    return redirect()->route('apprenant.mes-inscriptions')
+                     ->with('success', 'Inscription envoyée avec succès ! En attente de validation.');
+}
 
     public function annulerMaInscription(Inscription $inscription)
     {
@@ -169,4 +196,23 @@ class InscriptionController extends Controller
 
         return back()->with('success', 'Inscription annulée.');
     }
+
+    public function showForm($sessionId)
+{
+    $session = \App\Models\SessionFormation::with('formation')->findOrFail($sessionId);
+    $apprenant = auth()->user()->apprenant;
+
+    // Vérifier si déjà inscrit
+    if ($apprenant) {
+        $dejaInscrit = \App\Models\Inscription::where('apprenant_id', $apprenant->id)
+                                               ->where('session_id', $session->id)
+                                               ->exists();
+        if ($dejaInscrit) {
+            return redirect()->route('course')
+                             ->with('info', 'Vous êtes déjà inscrit à cette session.');
+        }
+    }
+
+    return view('apprenants.inscription-form', compact('session'));
+}
 }

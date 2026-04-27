@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Support\Facades\Auth;
 use App\Http\Controllers\RoleController;
 use App\Http\Controllers\Front\FrontController;
 use App\Http\Controllers\UserController;
@@ -84,33 +85,26 @@ Route::middleware('auth')->group(function () {
     // ════════════════════════════════════════════════════════════════════
     //  FORMATEUR
     // ════════════════════════════════════════════════════════════════════
-    Route::middleware('role:formateur')->prefix('formateur')->name('formateur.')->group(function () {
+   Route::middleware('role:formateur')->prefix('formateur')->name('formateur.')->group(function () {
 
-        Route::get('/dashboard', fn () => view('formateurs.dashboard'))->name('dashboard');
+    Route::get('/dashboard', fn () => view('formateurs.dashboard'))->name('dashboard');
 
-        // Profil
-        Route::get('profil',         [FormateurController::class, 'monProfil'])->name('profil');
-        Route::put('profil',         [FormateurController::class, 'updateProfil'])->name('profil.update');
+    // Profil
+    Route::get('profil',       [FormateurController::class, 'monProfil'])->name('profil');
+    Route::put('profil',       [FormateurController::class, 'updateProfil'])->name('profil.update');
 
-        // Sessions assignées
-        Route::get('mes-sessions',   [FormateurController::class, 'mesSessions'])->name('mes-sessions');
+    // Sessions assignées
+    Route::get('mes-sessions', [FormateurController::class, 'mesSessions'])->name('mes-sessions');
 
-        // Consulter les apprenants de ses sessions
-        Route::get('mes-apprenants', [FormateurController::class, 'apprenants']
-            // Passe le formateur connecté automatiquement
-            + ['uses' => function () {
-                $formateur = auth()->user()->formateur;
-                $apprenants = $formateur->apprenants()->with('user')->paginate(10);
-                return view('formateur.apprenants', compact('apprenants'));
-            }]
-        )->name('mes-apprenants');
+    
+    Route::get('mes-apprenants', [FormateurController::class, 'mesApprenants'])->name('mes-apprenants');
 
-        // Valider / refuser une inscription (pour ses sessions)
-        Route::patch('inscriptions/{inscription}/valider', [InscriptionController::class, 'valider'])
-             ->name('inscriptions.valider');
-        Route::patch('inscriptions/{inscription}/refuser', [InscriptionController::class, 'refuser'])
-             ->name('inscriptions.refuser');
-    });
+    // Valider / refuser une inscription
+    Route::patch('inscriptions/{inscription}/valider', [InscriptionController::class, 'valider'])
+         ->name('inscriptions.valider');
+    Route::patch('inscriptions/{inscription}/refuser', [InscriptionController::class, 'refuser'])
+         ->name('inscriptions.refuser');
+});
 
     // ════════════════════════════════════════════════════════════════════
     //  APPRENANT
@@ -133,7 +127,16 @@ Route::middleware('auth')->group(function () {
                      [InscriptionController::class, 'annulerMaInscription'])->name('inscriptions.annuler');
     });
 });
+// ════════════════════════════════════════════════════════════════════
+    // inscription
+    // ════════════════════════════════════════════════════════════════════
+Route::get('/apprenant/inscrire/{session}', [InscriptionController::class, 'showForm'])
+     ->name('apprenant.inscrire.form')
+     ->middleware('auth');
 
+Route::post('/apprenant/inscrire', [InscriptionController::class, 'inscrire'])
+     ->name('apprenant.inscrire')
+     ->middleware('auth');
 // ════════════════════════════════════════════════════════════════════
     // FRONT
     // ════════════════════════════════════════════════════════════════════
@@ -154,3 +157,13 @@ Route::get('/team',[FrontController::class,'team'])
 
 Route::get('/testimonial',[FrontController::class,'testimonial'])
         ->name('testimonial');
+
+Route::post('/logout', function () {
+    Auth::logout();
+    request()->session()->invalidate();
+    request()->session()->regenerateToken();
+    return redirect('/');
+})->name('logout');
+
+Route::get('/formations/{formation}', [FormationController::class, 'showPublic'])
+     ->name('formation.show');

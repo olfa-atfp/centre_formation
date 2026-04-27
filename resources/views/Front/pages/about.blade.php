@@ -1,6 +1,6 @@
-@extends('front.layout.layout')
+@extends('Front.layout.layout')
 @section('title','About')
 @section('content')
- @include('front.sections.about')
+ @include('Front.sections.about')
  
 @endsection

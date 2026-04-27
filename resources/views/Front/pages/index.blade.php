@@ -1,41 +1,15 @@
-
-    
 @extends('Front.layout.layout')
-@section('title','Home')
+@section('title', 'Accueil')
 @section('content')
- @include('Front.sections.carousel')
-  @include('Front.sections.team')
-  
+
+    {{-- Carousel pleine hauteur, navbar transparente par dessus --}}
+    @include('Front.sections.carousel')
+
+    {{-- Sections avec fond blanc --}}
+    <div class="section-wrapper">
+        @include('Front.sections.team')
+    </div>
+ @include('Front.sections.about')
+  @include('Front.sections.testimonial')
+   @include('Front.sections.contact')
 @endsection
-
-   
-
-
-    
-
-
-    
-
-
-    
-
-
-  
-
-
-    
-
-
- 
-
-
-   
-        
-
-   
-
-
-   
-
-   
-    

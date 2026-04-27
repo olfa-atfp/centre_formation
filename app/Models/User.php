@@ -17,6 +17,7 @@ class User extends Authenticatable
         'email',
         'password',
         'role_id',
+        'photo',
     ];
 //Ces champs ne seront jamais exposés dans les réponses JSON ou API.
     protected $hidden = [

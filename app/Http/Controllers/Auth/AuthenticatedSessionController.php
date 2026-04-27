@@ -44,4 +44,12 @@ class AuthenticatedSessionController extends Controller
 
         return redirect('/');
     }
+
+    protected function redirectTo()
+{
+    if (auth()->user()->role === 'apprenant') {
+        return '/'; // page d'accueil
+    }
+    return '/admin/dashboard';
+}
 }

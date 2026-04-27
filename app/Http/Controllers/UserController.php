@@ -42,8 +42,8 @@ class UserController extends Controller
         // Créer automatiquement le profil selon le rôle
         $this->creerProfil($user);
 
-        return redirect()->route('users.index')
-                         ->with('success', 'Utilisateur créé avec succès.');
+        return redirect()->route('admin.users.show', $user->id)
+                 ->with('success', 'Utilisateur créé avec succès.');
     }
 
     public function show(User $user)
@@ -86,7 +86,7 @@ class UserController extends Controller
             $this->creerProfil($user->fresh());
         }
 
-        return redirect()->route('users.index')
+        return redirect()->route('admin.users.index')
                          ->with('success', 'Utilisateur mis à jour avec succès.');
     }
 
@@ -99,7 +99,7 @@ class UserController extends Controller
 
         $user->delete();
 
-        return redirect()->route('users.index')
+        return redirect()->route('admin.users.index')
                          ->with('success', 'Utilisateur supprimé avec succès.');
     }
 

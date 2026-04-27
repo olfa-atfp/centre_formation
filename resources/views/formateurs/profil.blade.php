@@ -6,158 +6,342 @@
 @endsection
 
 @section('content')
+
 <div class="row g-4">
 
-    {{-- Colonne gauche : carte profil --}}
+    {{-- Colonne gauche --}}
     <div class="col-lg-4">
-        <div class="card text-center">
-            <div class="card-body py-4">
-                {{-- Avatar initiales --}}
-                <div class="mx-auto mb-3 rounded-circle bg-primary d-flex align-items-center justify-content-center"
-                     style="width:80px;height:80px;font-size:2rem;color:#fff;font-weight:700">
+
+        {{-- Carte profil --}}
+        <div class="card border-0 rounded-4 shadow-sm mb-4">
+            <div class="card-body p-4 text-center">
+
+                <div class="rounded-circle d-flex align-items-center justify-content-center
+                            fw-bold text-white mx-auto mb-3"
+                     style="width:90px;height:90px;font-size:2rem;
+                            background:linear-gradient(135deg,#059669,#047857);
+                            border:4px solid #f0fdf4;">
                     {{ strtoupper(substr(auth()->user()->name, 0, 1)) }}
                 </div>
-                <h5 class="fw-bold mb-1">{{ auth()->user()->name }}</h5>
-                <span class="badge bg-success-subtle text-success rounded-pill px-3 mb-3">Formateur</span>
 
-                <ul class="list-unstyled text-start small text-muted mt-3">
-                    <li class="mb-2">
-                        <i class="bi bi-envelope me-2"></i>{{ auth()->user()->email }}
-                    </li>
-                    @if($formateur->specialite)
-                    <li class="mb-2">
-                        <i class="bi bi-award me-2"></i>{{ $formateur->specialite }}
-                    </li>
+                <h5 class="fw-bold mb-1" style="color:#0f172a;">
+                    {{ auth()->user()->name }}
+                </h5>
+                <p class="text-muted mb-2" style="font-size:0.82rem;">
+                    {{ auth()->user()->email }}
+                </p>
+
+                @if($formateur->specialite)
+                <span class="d-inline-flex align-items-center gap-1 px-3 py-2
+                             rounded-pill fw-semibold mb-2"
+                      style="background:#f0fdf4;color:#059669;font-size:0.78rem;
+                             border:1px solid #bbf7d0;">
+                    <i class="bi bi-code-slash"></i>{{ $formateur->specialite }}
+                </span>
+                @endif
+
+                <div class="mb-3">
+                    @if($formateur->disponibilite)
+                        <span class="d-inline-flex align-items-center gap-1 px-3 py-1
+                                     rounded-pill fw-semibold"
+                              style="background:#d1fae5;color:#059669;font-size:0.75rem;">
+                            <i class="bi bi-check-circle-fill"></i>Disponible
+                        </span>
+                    @else
+                        <span class="d-inline-flex align-items-center gap-1 px-3 py-1
+                                     rounded-pill fw-semibold"
+                              style="background:#fee2e2;color:#dc2626;font-size:0.75rem;">
+                            <i class="bi bi-x-circle-fill"></i>Non disponible
+                        </span>
                     @endif
+                </div>
+
+                <hr style="border-color:#f1f5f9;">
+
+                <div class="text-start d-flex flex-column gap-2">
+                    <div class="d-flex align-items-center gap-2"
+                         style="font-size:0.82rem;color:#475569;">
+                        <i class="bi bi-envelope-fill" style="color:#059669;width:16px;"></i>
+                        {{ auth()->user()->email }}
+                    </div>
                     @if($formateur->adresse)
-                    <li class="mb-2">
-                        <i class="bi bi-geo-alt me-2"></i>{{ $formateur->adresse }}
-                    </li>
+                    <div class="d-flex align-items-center gap-2"
+                         style="font-size:0.82rem;color:#475569;">
+                        <i class="bi bi-geo-alt-fill" style="color:#059669;width:16px;"></i>
+                        {{ $formateur->adresse }}
+                    </div>
                     @endif
-                    <li class="mb-2">
-                        <i class="bi bi-circle-fill me-2 {{ $formateur->disponibilite ? 'text-success' : 'text-danger' }}"
-                           style="font-size:.5rem;vertical-align:middle"></i>
-                        {{ $formateur->disponibilite ? 'Disponible' : 'Non disponible' }}
-                    </li>
-                </ul>
+                    @if($formateur->experience)
+                    <div class="d-flex align-items-center gap-2"
+                         style="font-size:0.82rem;color:#475569;">
+                        <i class="bi bi-briefcase-fill" style="color:#059669;width:16px;"></i>
+                        {{ $formateur->experience }}
+                    </div>
+                    @endif
+                </div>
+
+                <hr style="border-color:#f1f5f9;">
 
                 {{-- Stats --}}
-                <hr>
-                <div class="row text-center g-0">
-                    <div class="col-6 border-end">
-                        <div class="fw-bold fs-5">{{ $formateur->formations->count() }}</div>
-                        <div class="text-muted small">Formations</div>
+                <div class="row g-2 text-center">
+                    <div class="col-6">
+                        <div class="rounded-3 p-3" style="background:#f0fdf4;">
+                            <div class="fw-bold" style="font-size:1.5rem;color:#059669;line-height:1;">
+                                {{ $formateur->formations->count() }}
+                            </div>
+                            <div class="text-muted mt-1" style="font-size:0.7rem;">Formations</div>
+                        </div>
                     </div>
                     <div class="col-6">
-                        <div class="fw-bold fs-5">{{ $formateur->sessions->count() }}</div>
-                        <div class="text-muted small">Sessions</div>
+                        <div class="rounded-3 p-3" style="background:#eff6ff;">
+                            <div class="fw-bold" style="font-size:1.5rem;color:#2563eb;line-height:1;">
+                                {{ $formateur->sessions->count() }}
+                            </div>
+                            <div class="text-muted mt-1" style="font-size:0.7rem;">Sessions</div>
+                        </div>
                     </div>
                 </div>
-            </div>
-        </div>
-    </div>
-
-    {{-- Colonne droite : formulaire --}}
-    <div class="col-lg-8">
-        <div class="card">
-            <div class="card-header"><span class="fw-semibold">Modifier mon profil</span></div>
-            <div class="card-body">
-                <form method="POST" action="{{ route('formateur.profil.update') }}">
-                    @csrf @method('PUT')
-
-                    {{-- Infos compte (lecture seule) --}}
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold text-muted small">Nom complet</label>
-                            <input type="text" class="form-control bg-light"
-                                   value="{{ auth()->user()->name }}" disabled>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label fw-semibold text-muted small">Email</label>
-                            <input type="text" class="form-control bg-light"
-                                   value="{{ auth()->user()->email }}" disabled>
-                        </div>
-                    </div>
-                    <p class="text-muted small mb-3">
-                        <i class="bi bi-lock me-1"></i>
-                        Pour modifier votre email ou mot de passe, contactez l'administrateur.
-                    </p>
-
-                    <hr>
-
-                    <div class="row">
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">Spécialité</label>
-                            <input type="text" name="specialite"
-                                   class="form-control @error('specialite') is-invalid @enderror"
-                                   value="{{ old('specialite', $formateur->specialite) }}"
-                                   placeholder="Ex: Développement Web, Data Science...">
-                            @error('specialite')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                        </div>
-                        <div class="col-md-6 mb-3">
-                            <label class="form-label fw-semibold">Expérience</label>
-                            <input type="text" name="experience"
-                                   class="form-control @error('experience') is-invalid @enderror"
-                                   value="{{ old('experience', $formateur->experience) }}"
-                                   placeholder="Ex: 5 ans en développement logiciel">
-                            @error('experience')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                        </div>
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Adresse</label>
-                        <input type="text" name="adresse"
-                               class="form-control @error('adresse') is-invalid @enderror"
-                               value="{{ old('adresse', $formateur->adresse) }}"
-                               placeholder="Votre ville ou adresse">
-                        @error('adresse')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-semibold">Biographie</label>
-                        <textarea name="biographie" rows="4"
-                                  class="form-control @error('biographie') is-invalid @enderror"
-                                  placeholder="Décrivez votre parcours, vos compétences...">{{ old('biographie', $formateur->biographie) }}</textarea>
-                        @error('biographie')<div class="invalid-feedback">{{ $message }}</div>@enderror
-                    </div>
-
-                    <div class="mb-4">
-                        <div class="form-check form-switch">
-                            <input class="form-check-input" type="checkbox" name="disponibilite"
-                                   id="disponibilite" value="1"
-                                   {{ old('disponibilite', $formateur->disponibilite) ? 'checked' : '' }}>
-                            <label class="form-check-label fw-semibold" for="disponibilite">
-                                Je suis disponible pour animer des sessions
-                            </label>
-                        </div>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary">
-                        <i class="bi bi-check2 me-1"></i>Enregistrer les modifications
-                    </button>
-                </form>
             </div>
         </div>
 
         {{-- Mes formations --}}
         @if($formateur->formations->isNotEmpty())
-        <div class="card mt-3">
-            <div class="card-header"><span class="fw-semibold">Mes formations</span></div>
-            <div class="card-body p-0">
-                <ul class="list-group list-group-flush">
+        <div class="card border-0 rounded-4 shadow-sm">
+            <div class="card-body p-4">
+                <h6 class="fw-bold mb-3" style="color:#0f172a;font-size:0.85rem;">
+                    <i class="bi bi-book-fill me-2" style="color:#059669;"></i>
+                    Mes formations
+                </h6>
+                <div class="d-flex flex-column gap-2">
+                    @php
+                        $niveaux = [
+                            'debutant'      => ['#d1fae5','#059669'],
+                            'intermediaire' => ['#fef3c7','#d97706'],
+                            'avance'        => ['#fee2e2','#dc2626'],
+                        ];
+                    @endphp
                     @foreach($formateur->formations as $formation)
-                    <li class="list-group-item d-flex justify-content-between align-items-center">
-                        <span class="fw-semibold small">{{ $formation->titre }}</span>
-                        @php $niv = ['debutant'=>'success','intermediaire'=>'warning','avance'=>'danger']; @endphp
-                        <span class="badge bg-{{ $niv[$formation->niveau] }}-subtle text-{{ $niv[$formation->niveau] }}">
+                    <div class="d-flex align-items-center justify-content-between
+                                rounded-3 p-3"
+                         style="background:#f8fafc;border:1px solid #f1f5f9;">
+                        <span class="fw-semibold text-truncate me-2"
+                              style="font-size:0.82rem;color:#0f172a;">
+                            {{ $formation->titre }}
+                        </span>
+                        @php $n = $niveaux[$formation->niveau] ?? $niveaux['debutant']; @endphp
+                        <span class="rounded-pill px-2 py-1 fw-semibold flex-shrink-0"
+                              style="background:{{ $n[0] }};color:{{ $n[1] }};font-size:0.68rem;">
                             {{ ucfirst($formation->niveau) }}
                         </span>
-                    </li>
+                    </div>
                     @endforeach
-                </ul>
+                </div>
             </div>
         </div>
         @endif
+
+    </div>
+
+    {{-- Colonne droite --}}
+    <div class="col-lg-8">
+        <div class="card border-0 rounded-4 shadow-sm">
+            <div class="card-header bg-white border-0 px-4 pt-4 pb-0 rounded-4">
+                <h6 class="fw-bold mb-1" style="color:#0f172a;">
+                    <i class="bi bi-pencil-square me-2" style="color:#059669;"></i>
+                    Modifier mon profil
+                </h6>
+                <p class="text-muted mb-3" style="font-size:0.75rem;">
+                    Mettez à jour vos informations professionnelles
+                </p>
+            </div>
+
+            <div class="card-body px-4 pb-4 pt-2">
+
+                @if(session('success'))
+                <div class="d-flex align-items-center gap-2 rounded-3 py-2 px-3 mb-3"
+                     style="background:#d1fae5;color:#059669;font-size:0.82rem;">
+                    <i class="bi bi-check-circle-fill"></i>
+                    {{ session('success') }}
+                </div>
+                @endif
+
+                <form method="POST" action="{{ route('formateur.profil.update') }}">
+                    @csrf @method('PUT')
+
+                    {{-- Compte lecture seule --}}
+                    <div class="rounded-3 p-3 mb-4"
+                         style="background:#f8fafc;border:1px solid #f1f5f9;">
+                        <div class="d-flex align-items-center gap-2 mb-2">
+                            <i class="bi bi-lock-fill"
+                               style="color:#94a3b8;font-size:0.75rem;"></i>
+                            <span style="font-size:0.72rem;color:#94a3b8;font-weight:600;
+                                         text-transform:uppercase;letter-spacing:0.8px;">
+                                Informations du compte
+                            </span>
+                        </div>
+                        <div class="fw-semibold" style="font-size:0.85rem;color:#0f172a;">
+                            {{ auth()->user()->name }}
+                        </div>
+                        <div class="text-muted" style="font-size:0.78rem;">
+                            {{ auth()->user()->email }}
+                        </div>
+                    </div>
+
+                    {{-- Section pro --}}
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div class="d-flex align-items-center justify-content-center
+                                        rounded-2 flex-shrink-0"
+                                 style="width:28px;height:28px;background:#f0fdf4;">
+                                <i class="bi bi-person-badge-fill"
+                                   style="color:#059669;font-size:0.82rem;"></i>
+                            </div>
+                            <span style="font-size:0.72rem;font-weight:700;
+                                         text-transform:uppercase;letter-spacing:1px;
+                                         color:#64748b;">
+                                Informations professionnelles
+                            </span>
+                        </div>
+
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label">Spécialité</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"
+                                          style="border-color:#e2e8f0;">
+                                        <i class="bi bi-code-slash"
+                                           style="color:#059669;font-size:0.85rem;"></i>
+                                    </span>
+                                    <input type="text" name="specialite"
+                                           class="form-control border-start-0
+                                                  @error('specialite') is-invalid @enderror"
+                                           style="border-color:#e2e8f0;"
+                                           value="{{ old('specialite', $formateur->specialite) }}"
+                                           placeholder="Développement Web, Data Science...">
+                                    @error('specialite')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Expérience</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"
+                                          style="border-color:#e2e8f0;">
+                                        <i class="bi bi-briefcase"
+                                           style="color:#059669;font-size:0.85rem;"></i>
+                                    </span>
+                                    <input type="text" name="experience"
+                                           class="form-control border-start-0
+                                                  @error('experience') is-invalid @enderror"
+                                           style="border-color:#e2e8f0;"
+                                           value="{{ old('experience', $formateur->experience) }}"
+                                           placeholder="5 ans en développement logiciel...">
+                                    @error('experience')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Adresse</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light border-end-0"
+                                          style="border-color:#e2e8f0;">
+                                        <i class="bi bi-geo-alt"
+                                           style="color:#059669;font-size:0.85rem;"></i>
+                                    </span>
+                                    <input type="text" name="adresse"
+                                           class="form-control border-start-0
+                                                  @error('adresse') is-invalid @enderror"
+                                           style="border-color:#e2e8f0;"
+                                           value="{{ old('adresse', $formateur->adresse) }}"
+                                           placeholder="Votre ville ou adresse">
+                                    @error('adresse')
+                                        <div class="invalid-feedback">{{ $message }}</div>
+                                    @enderror
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr style="border-color:#f1f5f9;">
+
+                    {{-- Biographie --}}
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div class="d-flex align-items-center justify-content-center
+                                        rounded-2 flex-shrink-0"
+                                 style="width:28px;height:28px;background:#eff6ff;">
+                                <i class="bi bi-file-person-fill"
+                                   style="color:#2563eb;font-size:0.82rem;"></i>
+                            </div>
+                            <span style="font-size:0.72rem;font-weight:700;
+                                         text-transform:uppercase;letter-spacing:1px;
+                                         color:#64748b;">
+                                Biographie
+                            </span>
+                        </div>
+                        <textarea name="biographie" rows="4"
+                                  class="form-control @error('biographie') is-invalid @enderror"
+                                  style="border-color:#e2e8f0;resize:none;"
+                                  placeholder="Décrivez votre parcours et vos compétences...">{{ old('biographie', $formateur->biographie) }}</textarea>
+                        @error('biographie')
+                            <div class="invalid-feedback">{{ $message }}</div>
+                        @enderror
+                    </div>
+
+                    <hr style="border-color:#f1f5f9;">
+
+                    {{-- Disponibilité --}}
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center gap-2 mb-3">
+                            <div class="d-flex align-items-center justify-content-center
+                                        rounded-2 flex-shrink-0"
+                                 style="width:28px;height:28px;background:#fdf4ff;">
+                                <i class="bi bi-toggle-on"
+                                   style="color:#7c3aed;font-size:0.82rem;"></i>
+                            </div>
+                            <span style="font-size:0.72rem;font-weight:700;
+                                         text-transform:uppercase;letter-spacing:1px;
+                                         color:#64748b;">
+                                Disponibilité
+                            </span>
+                        </div>
+
+                        <label class="d-flex align-items-center gap-3 rounded-3 p-3"
+                               style="background:#f8fafc;border:1px solid #e2e8f0;cursor:pointer;">
+                            <div class="form-check form-switch mb-0">
+                                <input class="form-check-input" type="checkbox"
+                                       name="disponibilite" id="disponibilite" value="1"
+                                       {{ old('disponibilite', $formateur->disponibilite) ? 'checked' : '' }}
+                                       style="width:2.5em;height:1.3em;">
+                            </div>
+                            <div>
+                                <div class="fw-semibold" style="font-size:0.85rem;color:#0f172a;">
+                                    Je suis disponible pour animer des sessions
+                                </div>
+                                <div class="text-muted" style="font-size:0.72rem;margin-top:2px;">
+                                    Activez cette option pour apparaître comme disponible
+                                </div>
+                            </div>
+                        </label>
+                    </div>
+
+                    {{-- Bouton --}}
+                    <div class="pt-2" style="border-top:1px solid #f1f5f9;">
+                        <button type="submit"
+                                class="btn fw-semibold px-4 py-2 text-white rounded-3"
+                                style="background:linear-gradient(135deg,#059669,#047857);
+                                       border:none;">
+                            <i class="bi bi-check2 me-2"></i>
+                            Enregistrer les modifications
+                        </button>
+                    </div>
+
+                </form>
+            </div>
+        </div>
     </div>
 </div>
+
 @endsection

@@ -17,6 +17,8 @@ class Apprenant extends Model
         'adresse',
         'statut',
         'photo_profil',
+        'specialite',   
+        'diplome', 
     ];
 
     protected function casts(): array

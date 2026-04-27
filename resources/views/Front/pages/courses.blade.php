@@ -1,6 +1,6 @@
-@extends('front.layout.layout')
+@extends('Front.layout.layout')
 @section('title','Courses')
 @section('content')
- @include('front.sections.course')
+@include('Front.sections.course', ['formations' => $formations])
   
 @endsection

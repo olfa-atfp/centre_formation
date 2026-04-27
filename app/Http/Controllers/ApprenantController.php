@@ -100,41 +100,39 @@ class ApprenantController extends Controller
     }
 
     public function updateProfil(Request $request)
-    {
-        $apprenant = auth()->user()->apprenant;
-
-        $request->validate([
-            'niveau_etudes'  => 'nullable|string|max:100',
-            'date_naissance' => 'nullable|date|before:today',
-            'telephone'      => 'nullable|string|max:20',
-            'adresse'        => 'nullable|string|max:255',
-            'photo_profil'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
-        ]);
-
-        $data = $request->only('niveau_etudes', 'date_naissance', 'telephone', 'adresse');
-
-        if ($request->hasFile('photo_profil')) {
-            if ($apprenant->photo_profil) {
-                Storage::disk('public')->delete($apprenant->photo_profil);
-            }
-            $data['photo_profil'] = $request->file('photo_profil')
-                                            ->store('photos/apprenants', 'public');
-        }
-
-        $apprenant->update($data);
-
-        return back()->with('success', 'Profil mis à jour.');
-    }
-
-    public function dashboard()
 {
     $apprenant = auth()->user()->apprenant;
 
-    if (!$apprenant) {
-      //  abort(403, 'Aucun profil apprenant trouvé.');
-        return redirect()->route('login')->with('error', 'Profil apprenant introuvable.');
+    $request->validate([
+        'niveau_etudes'  => 'nullable|string|max:100',
+        'date_naissance' => 'nullable|date|before:today',
+        'telephone'      => 'nullable|string|max:20',
+        'adresse'        => 'nullable|string|max:255',
+        'specialite'     => 'nullable|string|max:150',  // 👈
+        'diplome'        => 'nullable|string|max:150',  // 👈
+        'photo_profil'   => 'nullable|image|mimes:jpg,jpeg,png,webp|max:2048',
+    ]);
+
+    $data = $request->only(
+        'niveau_etudes', 'date_naissance', 'telephone',
+        'adresse', 'specialite', 'diplome'             // 👈
+    );
+
+    if ($request->hasFile('photo_profil')) {
+        if ($apprenant->photo_profil) {
+            Storage::disk('public')->delete($apprenant->photo_profil);
+        }
+        $data['photo_profil'] = $request->file('photo_profil')
+                                        ->store('photos/apprenants', 'public');
     }
 
-    return view('apprenants.index', compact('apprenant'));
+    $apprenant->update($data);
+
+    return back()->with('success', 'Profil mis à jour.');
+}
+
+   public function dashboard()
+{
+    return redirect('/');
 }
 }

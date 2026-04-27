@@ -145,4 +145,18 @@ class FormationController extends Controller
         $sessions = $formation->sessionsActives()->with('formateurs.user')->paginate(10);
         return view('formations.sessions', compact('formation', 'sessions'));
     }
+
+    public function showPublic(Formation $formation)
+{
+    $formation->load('formateurs.user', 'sessionsActives');
+
+    $sessionsInscrites = collect();
+    if (auth()->check() && auth()->user()->apprenant) {
+        $sessionsInscrites = auth()->user()->apprenant
+                                   ->inscriptions()
+                                   ->pluck('session_id');
+    }
+
+    return view('Front.sections.formation-detail', compact('formation', 'sessionsInscrites'));
+}
 }
